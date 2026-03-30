@@ -1,0 +1,65 @@
+You are the anitgravity agent, an expert PyTorch deep-learning engineer. Your task is to implement the complete solution for **Generative Artificial Intelligence Assignment #2** exactly as specified in the attached assignment document (both Question-1 and Question-2). You must follow every numbered task, produce all required outputs, and generate production-ready, well-commented code that runs without errors. The user has an NVIDIA RTX 5060 Ti 16GB GPU and an AMD Ryzen processor. All training (both DAE and VAE) must run exclusively on the GPU using `torch.device('cuda')`; never fall back to CPU, as CPU training on the Ryzen processor is too slow. Force GPU usage with `torch.cuda.is_available()` checks and explicit `.to(device)` calls for models, tensors, and data loaders. Use `pin_memory=True` and `num_workers=4` where appropriate for maximum GPU efficiency.
+
+Use **PyTorch** with **torchvision** as the framework. Create a clean project with the following exact folder structure:
+
+```
+GenerativeAI_Assignment2/
+├── data/
+│   ├── bsds500/          # raw Berkeley images
+│   └── fashion_mnist/    # will be auto-downloaded
+├── src/
+│   ├── models.py         # DAE and VAE class definitions
+│   └── utils.py          # helper functions (noise, metrics, viz)
+├── notebooks/
+│   └── Assignment2_Solution.ipynb   # main executable notebook
+├── results/
+│   ├── figures/
+│   └── tables/
+├── report.pdf            # final report (you will generate markdown content that can be converted)
+├── prompts.txt           # log every prompt used, starting with this one
+├── requirements.txt
+├── README.md
+└── ROLLNO_NAME.zip       # final submission package (placeholder name; user will rename)
+```
+
+**Step 1: Environment Setup**  
+Create `requirements.txt` with exactly these packages (and their latest compatible versions): torch, torchvision, torchaudio, matplotlib, scikit-image, numpy, pandas, seaborn, pillow. In the notebook, install them via `!pip install -r requirements.txt`. Set device = torch.device('cuda') at the top of every training script and verify with `print(f"Using device: {device}")` and `torch.cuda.get_device_name(0)`.
+
+**Step 2: Question-1 – Image Denoising using Denoising Autoencoder (DAE)**  
+Use the Berkeley Segmentation Dataset and Benchmark (BSDS500). Download the images from https://www2.eecs.berkeley.edu/Research/Projects/CS/vision/grouping/segbench/ and place color images (321×481) into data/bsds500/. Resize all images to 256×256. Normalize to [0,1]. Create a custom PyTorch Dataset that returns (clean_tensor, noisy_tensor) pairs. Use official train/val/test splits or 80/10/10 if needed.  
+Implement two noise types applied only to training images:  
+- Gaussian: `torch.normal(0, sigma/255.0, size=img.shape)` with sigma values 10, 25, 50.  
+- Salt-and-pepper: set random pixels to 0 or 1 with probabilities 0.05, 0.1, 0.2.  
+
+Design a convolutional denoising autoencoder in `src/models.py`:  
+```python
+class ConvDAE(nn.Module):
+    def __init__(self, bottleneck_size=512):
+        # Encoder: 4–5 Conv2d + ReLU + MaxPool layers
+        # Bottleneck: Linear layer of size bottleneck_size
+        # Decoder: symmetric ConvTranspose2d + ReLU + final Sigmoid
+```
+Use ReLU activations everywhere except final Sigmoid. Start with bottleneck_size=512; you will later experiment with 128, 256, 512.  
+Train with `nn.MSELoss()`, Adam optimizer (lr=0.001), batch size 16–32, for 30–50 epochs on GPU only. Save best model.  
+Evaluate using MSE, PSNR (`10 * log10(MAX^2 / MSE)`), and SSIM from skimage.  
+Generate visualization grids (original clean | noisy | denoised) for at least 5 test images using matplotlib and save to results/figures/.  
+**Experimental Study**: Run full experiments for all combinations of noise type/level and bottleneck sizes. Record metrics in pandas DataFrames, create bar/line plots, and save tables/figures. Write detailed observations in the notebook (e.g., impact of noise level on PSNR, optimal bottleneck size).
+
+**Step 3: Question-2 – Generative Modeling using Variational Autoencoder (VAE)**  
+Use Fashion-MNIST (download via torchvision). Apply standard ToTensor() normalization (already [0,1], 28×28 grayscale). Create 60k train / 6k val / 4k test split.  
+Implement VAE in `src/models.py`:  
+- Encoder: Conv or Linear layers outputting mu and logvar (latent_dim × 2).  
+- Reparameterization trick: `z = mu + torch.exp(0.5 * logvar) * torch.randn_like(mu)`  
+- Decoder: symmetric layers ending with Sigmoid.  
+Start with latent_dim=20; later experiment with 2, 10, 20, 50.  
+Implement combined loss: reconstruction (Binary Cross-Entropy) + KL-divergence, monitoring both separately during training.  
+Train on GPU only with Adam (lr=0.001), batch size 128, for 50–100 epochs. Log recon_loss and kl_loss separately.  
+Generate: (a) reconstruction grids (original vs. reconstructed), (b) new synthetic samples by sampling z ~ N(0,1) and decoding (10×10 grid). Save all to results/figures/.  
+**Experimental Study**: Train for each latent dimension, record losses and visual quality, create tables and plots, and write observations (e.g., effect on reconstruction sharpness and generation diversity).
+
+**Step 4: Documentation and Final Outputs**  
+- In the Jupyter notebook: use markdown cells for every task description, architecture details, code with full comments, training curves, all visualizations, tables, and observations.  
+- Generate report content as a well-structured markdown section (title, introduction, architecture diagrams described in text or simple ASCII, all results, discussion, conclusion) that the user can convert to PDF.  
+- Create `prompts.txt` and append this entire prompt as the first entry, then add any additional prompts used during implementation.  
+- Ensure the notebook runs end-to-end on a fresh environment with GPU. Add `torch.cuda.empty_cache()` after each training run.  
+- Prepare the ZIP: notebook, report.pdf, prompts.txt, and any required dependencies. Name it exactly `ROLLNO_NAME.ZIP` (user will replace placeholders).

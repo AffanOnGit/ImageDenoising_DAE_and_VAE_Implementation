@@ -1,0 +1,12 @@
+torch
+torchvision
+torchaudio
+matplotlib
+scikit-image
+numpy
+pandas
+seaborn
+pillow
+jupyterlab
+tqdm
+requests

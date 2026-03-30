@@ -1,0 +1,42 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Dataset files (Too large for GitHub)
+data/bsds500/
+data/fashion_mnist/
+*.tgz
+*.tar.gz
+*.zip
+
+# Assignment specific generated files you shouldn't push to GitHub 
+# (You already have the ZIP for submission)
+i222582_AffanHameed.zip
+notes.txt
+extracted_text.txt
+
+# Temporary/test scripts used during development
+build_notebook.py
+execute_notebook.py
+zip_submission.py
+test_cuda.py
+extract.py
+md2pdf.py
+
+# Optional: If you want to keep your GitHub repo clean and ONLY push code/reports, 
+# uncomment the lines below to ignore all generated images and tables.
+# results/figures/
+# results/tables/
